@@ -36,3 +36,13 @@ python3 tools/make_plugin_zip.py
 为对应提交创建 `vX.Y.Z` 的正式 GitHub Release，上传 `dist/touchstage-plugin-X.Y.Z.zip`，将构建命令输出的文件名及 SHA-256 整行写入发布说明。宿主按仓库、版本、文件名和摘要核对安装包。
 
 代码最初来自 [Mipad DP Touch](https://github.com/InYvn/mipad-dp-touch/tree/8424a6f7c47de86c1cc4d7847a5414c9ad98bd0c/plugins/touchstage)，按 [MIT 许可证](LICENSE) 开源。
+
+### 维护练习稿
+
+插件已包含三页「沿海慢行」练习稿。编辑图稿时可安装 ReportLab，并向 [生成脚本](tools/build_demo.py) 提供 Noto Sans SC 的 TrueType 字体文件。
+
+```sh
+python3 tools/build_demo.py --font /path/to/NotoSansSC.ttf --output plugin/touchstage_plugin/practice.pdf
+```
+
+普通打包和运行无需安装 ReportLab。
