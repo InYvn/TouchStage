@@ -1,0 +1,138 @@
+--- a/touchstage_plugin/__init__.py
++++ b/touchstage_plugin/__init__.py
+@@ -336,7 +336,7 @@
+             self.layout = layout
+             self.refresh()
+             return
+-        choices = [("放映到平板" if rev else "放映到另一屏") for rev,_ in routes]
++        choices = [f"放映到 {b['name']}（{int(b['frame'][0])}, {int(b['frame'][1])}）" for _,(_,b) in routes]
+         lines = [f"「{a['name']}」控场  →  「{b['name']}」放映" for _,(a,b) in routes]
+         hint = ("观众只看原稿和公开批注。个人笔记留在控场屏，请勿共享控场屏。"
+                 if self.deck.personal else "观众屏显示当前页和实时批注，系统通知仍可能显示。")
+@@ -553,8 +553,6 @@
+         if self.job or self.atlas or self.review or self.modal or self.transcribing or self.hands.guide:
+             return
+         pressure = SDK.pen_pressure(event)
+-        if self.hands.active and pressure is None:
+-            return
+         if self.cues.active:
+             if self.live or kind=="pressure":
+                 return
+@@ -1251,5 +1249,5 @@
+ 
+ def create(on_hide=None, log=None):
+     if not hasattr(SDK,"dp_layout"):
+-        raise RuntimeError("请先打开配套的 Mipad DP Touch 预览版。")
++        raise RuntimeError("找不到选屏组件，请重新安装。")
+     return MDPTouchStage.alloc().init().configure(log,on_hide)
+--- a/touchstage_plugin/_draft.py
++++ b/touchstage_plugin/_draft.py
+@@ -88,7 +88,7 @@
+             raise ValueError("白板纸张信息有误。")
+     elif (kind!="overlay" or count!=1 or type(identity) is not int or
+           abs(identity-expected[2]) > max(1,expected[2]//200)):
+-        raise ValueError("平板画面比例不同，请恢复保存时的方向和显示档位。")
++        raise ValueError("屏幕画面比例不同，请恢复保存时的方向和显示档位。")
+ 
+ 
+ def _decode(stream,surface):
+--- a/touchstage_plugin/hand_guide.py
++++ b/touchstage_plugin/hand_guide.py
+@@ -108,7 +108,7 @@
+         self.key = "turn"
+         self.ready,self.reason = False,""
+         self.buttons = {}
+-        for key,caption in [*((k,v[0]) for k,v in STEPS.items()),("enable","在平板上启用"),("exit","返回讲稿")]:
++        for key,caption in [*((k,v[0]) for k,v in STEPS.items()),("enable","启用触控板"),("exit","返回讲稿")]:
+             b = C.button(MDPStageButton,self,owner,(0,0,60,36),key,caption,
+                          action="guideHands:",style="plain",accent=VIOLET)
+             self.buttons[key] = b
+@@ -145,7 +145,7 @@
+     def update_state(self,ready,reason):
+         self.ready,self.reason = ready,reason
+         C.state(self.buttons["enable"],enabled=ready,active=ready)
+-        self.buttons["enable"].setToolTip_(reason or "开始双指控页，纸面只接收专业笔书写")
++        self.buttons["enable"].setToolTip_(reason or "在讲稿内用触控板双指控页")
+         for key in STEPS:
+             C.state(self.buttons[key],active=key==self.key)
+         self.setNeedsDisplay_(True)
+@@ -158,7 +158,7 @@
+         accent = C.rgb(0xB8ADFF if dark else VIOLET)
+         C.box(C.R(x,y,w,h),19,C.rgb(0x252632 if dark else 0xFFFFFF),A.NSColor.separatorColor())
+         C.text("双指控页",C.R(x+24,y+h-58,179,36),23,bold=True)
+-        C.text("专业笔书写，双指控制讲稿",C.R(x+140,y+h-56,w-269,30),13.5,color=quiet)
++        C.text("触控板双指控制讲稿",C.R(x+140,y+h-56,w-269,30),13.5,color=quiet)
+         C.text("拖动滑杆预览手势",C.R(x+366,y+h-118,w-393,32),12,color=quiet,align="right")
+         illustrate(self.fig,self.key,self.slider.doubleValue())
+         u,v,b,d = self.fig
+@@ -172,5 +172,5 @@
+         C.text("只预览图示，不翻动你的课件。",C.R(left,y+112,222,27),11.7,color=quiet)
+         C.box(C.R(x+23,y+101,w-46,1),0,A.NSColor.separatorColor())
+         C.text(self.reason or "已就绪，点右侧按钮开始",C.R(x+24,y+65,w-49,25),13.5,bold=True)
+-        C.text("启用后，纸面只接收专业笔。窗口失焦即结束。",C.R(x+24,y+38,w-200,23),12.5)
+-        C.text("仅读取平板手指，系统手势仍可能触发。",C.R(x+24,y+16,w-200,23),12.5,color=quiet)
++        C.text("启用后仍可用鼠标和笔书写。窗口失焦即结束。",C.R(x+24,y+38,w-200,23),12.5)
++        C.text("仅响应讲稿上的触控板手势。",C.R(x+24,y+16,w-200,23),12.5,color=quiet)
+--- a/touchstage_plugin/hands.py
++++ b/touchstage_plugin/hands.py
+@@ -26,7 +26,7 @@
+                 caption="关闭双指" if self.active else "双指控页")
+         button.setToolTip_("停用双指，恢复普通书写" if self.active else
+                            "请先退出分步讲解" if ctl.cues.active else
+-                           "专业笔书写，双指翻页、放大或移动。可离线预览手势。")
++                           "在讲稿上用触控板双指翻页、放大或移动。")
+         if self.guide:
+             self.guide.fit()
+ 
+--- a/touchstage_plugin/session.py
++++ b/touchstage_plugin/session.py
+@@ -9,7 +9,7 @@
+     a, b = layout["screens"]
+     if b["id"] == layout["tablet"]:
+         a, b = b, a
+-    if a["id"] != layout["tablet"] or a["id"] == b["id"] or a["builtin"]:
++    if a["id"] != layout["tablet"] or a["id"] == b["id"] or layout.get("selected") != a["id"]:
+         return None
+     if reverse:
+         a,b = b,a
+@@ -28,14 +28,14 @@
+ 
+ def availability(layout):
+     if not layout:
+-        return "单屏预演 · 连接平板并启用桥接后可放映"
++        return "单屏预演 · 连接扩展屏后按 ⌘2 选屏"
+     if layout.get("mirrored"):
+         return "当前为镜像 · 请先切换到扩展桌面"
+     if len(layout["screens"]) != 2:
+-        return "请只连接平板和一块独立观众屏"
++        return "请只连接一块讲者屏和一块观众屏"
+     routes = directions(layout)
+     if not routes:
+-        return "请检查平板可用空间和屏幕位置"
++        return "请检查讲者屏可用空间和位置"
+     if len(routes)==2:
+         return "预演中 · 开始放映时可选择观众屏"
+     return "预演中 · 可放映到 " + routes[0][1][1]["name"]
+--- a/touchstage_plugin/views.py
++++ b/touchstage_plugin/views.py
+@@ -294,6 +294,20 @@
+             C.box(box,10,C.rgb(0x1B1E27,.92))
+             C.text(ctl.deck.board.notice,box,12,color=C.rgb(0xFFFFFF),align="center")
+ 
++    def scrollWheel_(self, event):
++        if self.role == "stage" and self.owner and self.owner.hands.active:
++            import dptouch_sdk as SDK
++            SDK.owner.gestures.event(self,event,"scroll")
++        else:
++            objc.super(MDPStagePage, self).scrollWheel_(event)
++
++    def magnifyWithEvent_(self, event):
++        if self.role == "stage" and self.owner and self.owner.hands.active:
++            import dptouch_sdk as SDK
++            SDK.owner.gestures.event(self,event,"pinch")
++        else:
++            objc.super(MDPStagePage, self).magnifyWithEvent_(event)
++
+     def acceptsFirstMouse_(self, event):
+         return self.role in ("stage","thumb")
+ 

@@ -1,0 +1,18 @@
+{
+  "brand": "TouchStage",
+  "files": {
+    "build.py": "c55931de01878d58d60c31db590ab8fcfd9859563b97777e08dc7447cbbf12e2",
+    "icons.py": "06936a67244468d40729597a59332635b9db516d423530056e6485a011e86b40",
+    "requirements.txt": "5a21c84054617452c6d36212d4dac78f9eb9b4a431327464561c8281ae13ecfd",
+    "runtime/application.py": "216fb224ea11b11d9ec56da871f10bf2b52b01db0319858b8be67c8a948cb1df",
+    "runtime/displays.py": "04a1e64bf96fbcd638d8886296ffddf08200cadf8516a8ba088002f492a1c1f7",
+    "runtime/dptouch_sdk.py": "facae49176035d6d37890ea211b44d17da313920801e8096bdc3838ee6948dce",
+    "runtime/gestures.py": "a142aeae0758db0892005b35cffb7ec956e288a791c9f46c5d6070afae1f0859",
+    "shared/LICENSE": "6237787e95e1dbc1c52a5364aff9d25d778d82d9d6d222f76cb9b79f87f88a1f",
+    "shared/src/dptouch_ink_text.py": "599630b2dda1e113ab8df2788c924b2bd7cc710c86d6b80171ceb5ab8e13e336",
+    "shared/src/dptouch_ink_text_ui.py": "f829c814ee3cf83b62f9698083c4d744967c761245754f42b18414828c5f2b3a",
+    "shared/src/dptouch_surface_ui.py": "ba137e29f9aa84a35db3afba6a0e30c9b553fe79b5b8b6b4ed2b445f4f7ddeb7",
+    "shared/tools/native/LICENSE": "4ea7e19cbf7259d04abde254ae4215eebefda62acbdf24d62ccdd6d386f56401",
+    "shared/tools/native/ink-text.m": "b280a5bcea27d4e70dfd74752ab23148dc819ba5743546a6178e13ed163d7327"
+  }
+}
